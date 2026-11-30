@@ -66,6 +66,7 @@
 
 .form-group label svg {
     color: #2563eb;
+    flex-shrink: 0;
 }
 
 .form-group input,
@@ -125,7 +126,30 @@
     color: #475569;
 }
 
+.create-trip-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin-bottom: 18px;
+    padding: 12px 14px;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.create-trip-error svg {
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
 .generate-trip-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
     width: 100%;
     padding: 14px;
     border: none;
@@ -145,6 +169,22 @@
 
 .generate-trip-button:active {
     transform: translateY(0);
+}
+
+.generate-trip-button:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.create-trip-spinner {
+    animation: create-trip-spin 1s linear infinite;
+}
+
+@keyframes create-trip-spin {
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 @media (max-width: 700px) {
@@ -174,4 +214,32 @@
     .create-trip-heading h1 {
         font-size: 21px;
     }
+}
+
+.trip-form-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.trip-patch-button {
+    width: 100%;
+    padding: 13px 20px;
+    border: 1px solid #d5d9e2;
+    border-radius: 10px;
+    background: #fff;
+    color: #273449;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.trip-patch-button:hover {
+    background: #f3f5f9;
+}
+
+.trip-patch-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }

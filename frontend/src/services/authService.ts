@@ -1,4 +1,4 @@
-import type { LoginRequest, LoginResponse, RegisterRequest, RegisterResponse, UserProfile } from "../types/auth";
+import type { AuthResponse, LoginRequest, LoginResponse, RegisterRequest, RegisterResponse } from "../types/auth";
 import api from "./api";
 
 export const registerUser = async (data:RegisterRequest):Promise<RegisterResponse> => {
@@ -11,7 +11,7 @@ export const loginUser = async (data:LoginRequest):Promise<LoginResponse> => {
     return response.data
 }
 
-export const getUserProfile = async(): Promise<UserProfile> => {
-    const response = await api.get<UserProfile>("users/profile/")
+export const googleLoginUser = async(credential:string):Promise<AuthResponse>=>{
+    const response = await api.post<AuthResponse>("users/google/",{credential,})
     return response.data
 }

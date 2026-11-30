@@ -22,6 +22,10 @@ export interface TripCreateData {
     image_url?: string | null;
 }
 
+export type TripUpdateData = Partial<TripCreateData> & {
+    status?: Trip["status"]
+};
+
 export interface TripStop {
     id: string;
     name: string;
@@ -33,5 +37,6 @@ export interface TripStop {
 export interface CreateTripStopData {
     name: string;
     arrival_date: string;
-    notes: string;
+    order?: number;
+    notes?: string;
 }
