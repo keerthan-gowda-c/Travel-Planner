@@ -204,33 +204,6 @@
     margin: -5px 0 15px;
 }
 
-.google-auth-button {
-    width: 100%;
-    height: 47px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 11px;
-    border: 1px solid #dbe2ec;
-    border-radius: 8px;
-    background: #ffffff;
-    color: #334155;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.2s, border-color 0.2s;
-}
-
-.google-auth-button:hover {
-    background: #f8fafc;
-    border-color: #94a3b8;
-}
-
-.google-auth-button img {
-    width: 19px;
-    height: 19px;
-}
-
 .auth-switch {
     margin-top: 25px;
     text-align: center;
