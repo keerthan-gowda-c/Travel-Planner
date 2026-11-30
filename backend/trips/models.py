@@ -9,6 +9,14 @@ class Trip(models.Model):
         ("completed", "Completed"),
         ("cancelled", "Cancelled")
     ]
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "title"],
+                name="unique_trip_title_per_user"
+            )
+        ]
     
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     title = models.CharField(max_length=100)

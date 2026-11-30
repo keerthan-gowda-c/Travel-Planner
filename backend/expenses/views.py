@@ -20,7 +20,7 @@ class ExpenseListCreateView(generics.ListCreateAPIView):
     def get_queryset(self):
         user = self.request.user
         accessible_trips = [
-            trip for trip in Trip.objects.filter(user=user)
+            trip.pk for trip in Trip.objects.filter(user=user)
             if has_trip_access(user, trip)
         ]
 
@@ -49,7 +49,7 @@ class ExpenseDetailView(generics.RetrieveUpdateDestroyAPIView):
         user = self.request.user
 
         accessible_trips = [
-            trip for trip in Trip.objects.filter(user=user)
+            trip.pk for trip in Trip.objects.filter(user=user)
             if has_trip_access(user, trip)
         ]
 
