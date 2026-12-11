@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from .models import Trip, TripStop
-from subscriptions.models import Subscription
+from .access import has_premium_access, has_trip_access
 from decimal import Decimal
 
 class TripSerializer(serializers.ModelSerializer):
@@ -29,10 +29,22 @@ class TripSerializer(serializers.ModelSerializer):
                     "title": "A trip with this name already exists. Please choose a different name."
                 })
 
-        # Keep your existing date, budget and duration validations below.
-
+        start = data.get("start_date", getattr(self.instance, "start_date", None))
+        end = data.get("end_date", getattr(self.instance, "end_date", None))
+        budget = data.get("budget", getattr(self.instance, "budget", None))
+        if start and end and end < start:
+            raise serializers.ValidationError({"end_date": "End date must be on or after the start date."})
+        if budget is not None and budget <= 0:
+            raise serializers.ValidationError({"budget": "Budget must be greater than zero."})
+        if request and start and end and not has_premium_access(request.user) and (end-start).days >= 3:
+            if not self.instance or start != self.instance.start_date or end != self.instance.end_date:
+                raise serializers.ValidationError({"end_date": "Free trips can last up to 3 days."})
         return data
 
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data["requires_payment"] = not has_trip_access(instance.user, instance)
+        return data
 
 
 class TripStopSerializer(serializers.ModelSerializer):
@@ -41,81 +53,14 @@ class TripStopSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = TripStop
-        fields = [
-            "id",
-            "trip",
-            "name",
-            "arrival_date",
-            "order",
-            "notes",
-        ]
+        fields = ["id", "trip", "name", "arrival_date", "order", "notes"]
         read_only_fields = ["id", "trip"]
 
     def validate(self, data):
-        start_date = data.get(
-            "start_date",
-            getattr(self.instance, "start_date", None)
-        )
-        end_date = data.get(
-            "end_date",
-            getattr(self.instance, "end_date", None)
-        )
-        budget = data.get(
-            "budget",
-            getattr(self.instance, "budget", None)
-        )
-
-        title = data.get(
-            "title",
-            getattr(self.instance, "title", None)
-        )
-
-        request = self.context.get("request")
-
-        # Check duplicate trip titles for the current user
-        if request and title:
-            duplicate_trips = Trip.objects.filter(
-                user=request.user,
-                title__iexact=title.strip()
-            )
-
-            if self.instance:
-                duplicate_trips = duplicate_trips.exclude(
-                    pk=self.instance.pk
-                )
-
-            if duplicate_trips.exists():
-                raise serializers.ValidationError({
-                    "title": "A trip with this name already exists. Please choose a different name."
-                })
-
-        if start_date and end_date and end_date < start_date:
-            raise serializers.ValidationError({
-                "end_date": "End date must be on or after the start date."
-            })
-
-        if budget is not None and budget <= 0:
-            raise serializers.ValidationError({
-                "budget": "Budget must be greater than zero."
-            })
-
-        if request and start_date and end_date:
-            subscription, _ = Subscription.objects.get_or_create(
-                user=request.user,
-                defaults={"plan": "free", "status": "free"}
-            )
-
-            is_premium = (
-                subscription.plan == "premium"
-                and subscription.status == "active"
-            )
-
-            trip_days = (end_date - start_date).days + 1
-
-            if not is_premium and trip_days > 3:
-                raise serializers.ValidationError({
-                    "end_date": "Free users can plan trips lasting a maximum of 3 calendar days. Upgrade to Premium for longer trips."
-                })
+        trip = self.context.get("trip") or getattr(self.instance, "trip", None)
+        arrival = data.get("arrival_date", getattr(self.instance, "arrival_date", None))
+        if trip and arrival and not trip.start_date <= arrival <= trip.end_date:
+            raise serializers.ValidationError({"arrival_date": "Choose a date within the trip dates."})
         return data
 
 
